@@ -52,7 +52,7 @@ export interface ViewOptions {
   tooltip?: string;
   /** Opaque identifier; also used for view reuse in tables. */
   id?: string;
-  /** Corner radius (turns on a backing layer). */
+  /** Corner radius, with a continuous (squircle) curve, as AppKit's own. Turns on a backing layer. */
   cornerRadius?: number;
   /** Background colour; accepts a Color or a CSS-ish hex string. */
   background?: any;
@@ -90,7 +90,12 @@ export class View {
     if (o.alpha !== undefined) this.native.setAlphaValue_(o.alpha);
     if (o.cornerRadius !== undefined) {
       this.native.setWantsLayer_(true);
-      this.native.layer().setCornerRadius_(o.cornerRadius);
+      const layer = this.native.layer();
+      layer.setCornerRadius_(o.cornerRadius);
+      // Continuous — the squircle every rounded shape in macOS is drawn with. A layer's default is
+      // a circular arc, which meets the straight edge with a visible corner beside AppKit's own
+      // (measured against System Settings' groups on macOS 27).
+      layer.setCornerCurve_("continuous");
     }
     if (o.background !== undefined) this.setBackground(o.background);
   }

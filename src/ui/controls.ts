@@ -350,11 +350,27 @@ export class Checkbox extends View {
 export class Switch extends View {
   #handler: ((on: boolean, s: Switch) => void) | null = null;
 
-  constructor(options: { on?: boolean; onChange?: (on: boolean, s: Switch) => void } & ViewOptions = {}) {
+  constructor(options: { on?: boolean; onChange?: (on: boolean, s: Switch) => void; size?: number } & ViewOptions = {}) {
     const s = objc.NSSwitch.alloc().init();
     super(s, options);
+    if (options.size !== undefined) this.size = options.size;
     if (options.on !== undefined) this.on = options.on;
     if (options.onChange) this.onChange(options.onChange);
+  }
+
+  /**
+   * The switch's control size. Measured on macOS 27, in a window: regular 54 × 24, small
+   * 44 × 20, mini 36 × 16 — System Settings' rows use mini, and {@link formSection} makes its
+   * switches mini for that reason. Outside a window `NSSwitch` reports the regular size whatever
+   * this is. Side effect: sets the control size and asks for a new intrinsic size.
+   */
+  get size(): number {
+    return Number(this.native.controlSize());
+  }
+  set size(size: number) {
+    if (size === this.size) return;
+    this.native.setControlSize_(size);
+    this.native.invalidateIntrinsicContentSize();
   }
 
   onChange(fn: (on: boolean, s: Switch) => void): this {
@@ -483,6 +499,11 @@ export interface SearchFieldOptions extends ViewOptions {
   onChange?: (value: string, field: SearchField) => void;
   /** Fires when Return is pressed in it: take the first match. */
   onSubmit?: (value: string, field: SearchField) => void;
+  /**
+   * A {@link ControlSize}. A settings window's sidebar search is `Large` on macOS 27 — 28 points
+   * tall, as System Settings' is — where the default is 24.
+   */
+  size?: number;
 }
 
 /**
@@ -502,6 +523,7 @@ export class SearchField extends View {
   constructor(options: SearchFieldOptions = {}) {
     const f = objc.NSSearchField.alloc().init();
     super(f, options);
+    if (options.size !== undefined) f.setControlSize_(options.size);
     f.setPlaceholderString_(options.placeholder ?? "Search");
     if (options.value !== undefined) f.setStringValue_(options.value);
     // Every keystroke is reported by the delegate below; the action is then only the clear
@@ -764,7 +786,22 @@ export interface SegmentedOptions extends ViewOptions {
    * rectangle reads as a different shape from the glass around it. Ignored before macOS 26.
    */
   shape?: "automatic" | "capsule" | "roundedRectangle" | "circle";
+  /**
+   * What the control is for, on macOS 27 (`NSSegmentedControl.role`). `"tabs"` for one that
+   * switches between pages of a view — an inspector's — which macOS 27 draws as a tab picker:
+   * a raised neutral thumb on the chosen page, no dividers, no accent fill. `"valueSelection"`
+   * for one that picks a setting, drawn as before. Default `"automatic"`, AppKit's choice.
+   * Ignored before macOS 27.
+   */
+  role?: "automatic" | "tabs" | "valueSelection";
 }
+
+/** `NSSegmentedControl.Role`, by {@link SegmentedOptions.role}'s names. */
+const SEGMENTED_ROLES = {
+  automatic: C.NSSegmentedControlRoleAutomatic,
+  tabs: C.NSSegmentedControlRoleTabs,
+  valueSelection: C.NSSegmentedControlRoleValueSelection,
+} as const;
 
 export class Segmented extends View {
   #handler: ((i: number, s: Segmented) => void) | null = null;
@@ -782,6 +819,7 @@ export class Segmented extends View {
       const key = (options.shape[0]!.toUpperCase() + options.shape.slice(1)) as keyof typeof ControlBorderShape;
       sc.setBorderShape_(ControlBorderShape[key]);
     }
+    if (options.role && sc.respondsTo("setRole:")) sc.setRole_(SEGMENTED_ROLES[options.role]);
     super(sc, options);
     if (options.onChange) this.onChange(options.onChange);
   }

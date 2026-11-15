@@ -1,10 +1,14 @@
-// Window chrome for macOS 26: SF Symbols, the toolbar, a split view with a sidebar and an
-// inspector, Liquid Glass, and popovers.
+// Window chrome for macOS 26 and 27: SF Symbols, the toolbar, a split view with a sidebar and
+// an inspector, Liquid Glass, and popovers.
 //
-// Everything here is AppKit's own: the toolbar draws the system's glass, the sidebar floats
-// and the inspector sits edge to edge because NSSplitViewController makes them so, and the
-// content runs under both when it is asked to. The wrappers only turn AppKit's
+// Everything here is AppKit's own: the toolbar draws the system's glass, the sidebar (floating on
+// macOS 26, edge to edge on 27) and the inspector are what NSSplitViewController makes them, and
+// the content runs under both when it is asked to. The wrappers only turn AppKit's
 // delegate-and-controller shapes into objects you build once and hold.
+//
+// macOS 27's additions are taken where AppKit has them and skipped where it does not, so the
+// same code runs on 26: a group's {@link ToolbarGroup.role}, interactive glass
+// ({@link GlassOptions.interactive}).
 import { createDelegate, globalObject, objc, str, wrap } from "../objc.ts";
 import { ACTION_SELECTOR, actionTarget, toNSColor, View, type ViewOptions } from "./view.ts";
 import { Container } from "./layout.ts";
@@ -238,6 +242,13 @@ export interface ToolbarGroup extends ToolbarItemBase {
   selection: "one" | "any" | "momentary";
   /** A segment was clicked. `selected` is the whole group's state after the click. */
   onSelect?: (index: number, selected: boolean[]) => void;
+  /**
+   * What the group is for, on macOS 27 (`NSToolbarItemGroup.role`): `"tabs"` for one that
+   * switches the window between views, `"valueSelection"` for one that picks a setting. AppKit
+   * draws both as before in a toolbar; the role is what the group *means*, to VoiceOver and to
+   * the overflow menu. Omitted, AppKit decides. Ignored before macOS 27.
+   */
+  role?: "tabs" | "valueSelection";
 }
 
 /** Any view, e.g. a status read-out. Non-interactive items should not be bordered. */
@@ -561,6 +572,9 @@ export class Toolbar {
       // Expanded, always: a group that folds into a pull-down when space is short hides the
       // very controls it exists to keep one click away.
       native.setControlRepresentation_(C.NSToolbarItemGroupControlRepresentationExpanded);
+      if (spec.role && native.respondsTo("setRole:")) {
+        native.setRole_(spec.role === "tabs" ? C.NSToolbarItemGroupRoleTabs : C.NSToolbarItemGroupRoleValueSelection);
+      }
       const subitems = native.subitems();
       spec.segments.forEach((s, i) => {
         const sub = subitems.objectAtIndex_(i);
@@ -622,7 +636,11 @@ export interface PaneWidth {
 
 /** Options for {@link SplitLayout}. */
 export interface SplitLayoutOptions {
-  /** The leading pane: navigation. Floats as glass over the content on macOS 26. */
+  /**
+   * The leading pane: navigation. Floats as glass over the content on macOS 26; runs to the
+   * window's edges on 27, the traffic lights over its top, with the content still flowing
+   * behind it.
+   */
   sidebar?: { view: View } & PaneWidth;
   /** The middle. Runs under the sidebar, the inspector and the toolbar. */
   content: View;
@@ -835,6 +853,13 @@ export interface GlassOptions extends ViewOptions {
    * controls: nothing inside a passive glass can be clicked either.
    */
   passive?: boolean;
+  /**
+   * Glass that answers a click, on macOS 27 (`effectIsInteractive`): it gives a little under the
+   * pointer, as Maps' floating controls do. For glass behind interactive controls or holding
+   * them — a floating strip of pickers — and never for status, so never with `passive`. Apple's
+   * word on it is "a little goes a long way". Ignored before macOS 27.
+   */
+  interactive?: boolean;
 }
 
 /**
@@ -859,6 +884,7 @@ export class GlassView extends View {
     if (options.radius !== undefined) glass.setCornerRadius_(options.radius);
     if (options.tint !== undefined) glass.setTintColor_(toNSColor(options.tint));
     if (options.style === "clear") glass.setStyle_(C.NSGlassEffectViewStyleClear);
+    if (options.interactive && !options.passive) this.interactive = true;
     this.#host = new Container();
     glass.setContentView_(this.#host.native);
     this.retainJS(this.#host);
@@ -894,6 +920,18 @@ export class GlassView extends View {
   /** Tint the glass; `null` for none. */
   set tint(color: any) {
     this.native.setTintColor_(toNSColor(color));
+  }
+
+  /**
+   * Whether the glass answers a click — see {@link GlassOptions.interactive}. Always `false`
+   * before macOS 27, where AppKit has no such glass. Side effect: sets `effectIsInteractive`.
+   */
+  get interactive(): boolean {
+    return this.native.respondsTo("effectIsInteractive") ? Boolean(this.native.effectIsInteractive()) : false;
+  }
+  set interactive(on: boolean) {
+    if (!this.native.respondsTo("setEffectIsInteractive:")) return;
+    this.native.setEffectIsInteractive_(on);
   }
 }
 

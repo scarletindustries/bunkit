@@ -1,11 +1,16 @@
-// Window chrome for macOS 26 — symbols, toolbar, split layout, glass, popover — built in a
-// real window and checked. No snapshot: `snapshotWindow` caches the view hierarchy, which
+// Window chrome for macOS 26 and 27 — symbols, toolbar, split layout, glass, popover, forms —
+// built in a real window and checked. What only macOS 27 has is checked where AppKit has it. No snapshot: `snapshotWindow` caches the view hierarchy, which
 // draws neither the toolbar nor Liquid Glass. `screencapture -l <window number>` does.
 
 import {
   Button,
   ControlBorderShape,
+  ControlSize,
+  FORM_METRICS,
+  FORM_SPACING,
+  FormSeparator,
   Segmented,
+  Switch,
   Container,
   GlassView,
   Label,
@@ -19,8 +24,12 @@ import {
   Toolbar,
   VStack,
   Window,
+  formColumn,
+  formGroup,
   formNote,
   formSection,
+  formSectionAround,
+  formTitle,
   makeFont,
   symbol,
 } from "../src/ui/index.ts";
@@ -92,6 +101,9 @@ check("setting it from code fires nothing", typed.length === 2 && search.value =
 const handled = search.native.delegate().control_textView_doCommandBySelector_(search.native, null, "insertNewline:");
 check("Return is taken, and submits", Boolean(handled) && submitted.join("|") === "dmx", submitted);
 check("another command is left to the field", !search.native.delegate().control_textView_doCommandBySelector_(search.native, null, "moveUp:"));
+// A settings sidebar's search is Large on macOS 27, as System Settings' is.
+check("a search field takes a control size", Number(new SearchField({ size: ControlSize.Large }).native.controlSize()) === ControlSize.Large);
+check("and keeps AppKit's own without one", Number(search.native.controlSize()) === ControlSize.Regular);
 
 console.log("toolbar");
 const clicks: string[] = [];
@@ -127,6 +139,17 @@ const toolbar = new Toolbar({
       ],
       onSelect: (i, sel) => clicks.push(`switches:${i}:${sel.join(",")}`),
     },
+    {
+      kind: "group",
+      id: "mode",
+      label: "View",
+      selection: "one",
+      role: "tabs",
+      segments: [
+        { symbol: "light.overhead.right", label: "Room" },
+        { symbol: "waveform", label: "Timeline" },
+      ],
+    },
     { kind: "button", id: "live", label: "Live", title: "Live", onClick: () => clicks.push("live") },
     { kind: "button", id: "back", label: "Back", symbol: "chevron.left", navigational: true },
     "inspectorSeparator",
@@ -158,7 +181,14 @@ split.attach(win);
 pump();
 
 check("the toolbar is the window's", win.native.toolbar()?.ptr === toolbar.native.ptr);
-check("every item made it in", Number(toolbar.native.items().count()) === 11, Number(toolbar.native.items().count()));
+check("every item made it in", Number(toolbar.native.items().count()) === 12, Number(toolbar.native.items().count()));
+// macOS 27: a group says what it is for. Tabs switch the window between views.
+if (toolbar.item("mode").native.respondsTo("role")) {
+  check("a group's role is set", Number(toolbar.item("mode").native.role()) === 1, Number(toolbar.item("mode").native.role()));
+  check("and a group without one is AppKit's to decide", Number(toolbar.item("switches").native.role()) === 0);
+} else {
+  check("before macOS 27 a role is ignored, not a throw", toolbar.has("mode"));
+}
 check("a navigational item says so", Boolean(toolbar.item("back").native.isNavigational()));
 check("an ordinary one does not", !toolbar.item("live").native.isNavigational());
 check("a sidebar can be made uncollapsible", !split.sidebarItem.canCollapse());
@@ -281,6 +311,18 @@ const solid = card.native.convertPoint_toView_({ x: 4, y: 4 }, null);
 const onCard = win.native.contentView().hitTest_(solid);
 check("an ordinary one is", onCard !== null && Boolean(onCard.isDescendantOf_(card.native)));
 passive.removeFromParent();
+// macOS 27: glass that holds controls can answer a click.
+const strip27 = new GlassView(new Label({ text: "Front" }), { interactive: true });
+const status27 = new GlassView(new Label({ text: "Standby" }), { interactive: true, passive: true });
+if (strip27.native.respondsTo("effectIsInteractive")) {
+  check("interactive glass is interactive", strip27.interactive && Boolean(strip27.native.effectIsInteractive()));
+  check("but never a passive one, which holds no controls", !status27.interactive);
+  check("and plain glass is not", !card.interactive);
+  strip27.interactive = false;
+  check("it can be turned off", !strip27.interactive);
+} else {
+  check("before macOS 27 interactive glass is plain glass, not a throw", !strip27.interactive);
+}
 
 console.log("popover");
 const popover = new Popover({ content: new VStack({ padding: 16 }, [new Label({ text: "Brightness" })]) });
@@ -320,11 +362,21 @@ const section = formSection({
   ],
   footer: "Every wrapping label in a form has a width, so the window is not as wide as the sentence.",
 });
-const [title, group, footer] = section.children as [Label, VStack, Label];
+const [titleBox, group, footerBox] = section.children as [VStack, VStack, VStack];
+const title = titleBox.children[0] as Label;
+const footer = footerBox.children[0] as Label;
 check("a section is its title, its group and its footer", section.children.length === 3);
 check("the title is in title case, as given", title.text === "Audio");
-check("rows are separated by a hairline", group.children.length === 3);
-check("the footer wraps at a width", Number(footer.native.preferredMaxLayoutWidth()) > 0);
+check("rows are separated by a hairline", group.children.length === 3 && group.children[1] instanceof FormSeparator);
+// macOS 27's System Settings: the hairline stops short of both edges, and the title and the
+// footnote line up with the rows' text rather than the group's edge.
+const inset = (box: VStack) => box.native.edgeInsets();
+check("the hairline is inset from both edges", Number(inset(group.children[1] as VStack).left) === FORM_METRICS.rowInset && Number(inset(group.children[1] as VStack).right) === FORM_METRICS.rowInset);
+check("the title is in line with the rows", Number(inset(titleBox).left) === FORM_METRICS.rowInset);
+check("and so is the footer", Number(inset(footerBox).left) === FORM_METRICS.rowInset);
+check("which wraps that much narrower, to fill its column exactly", Number(footer.native.preferredMaxLayoutWidth()) === 560 - 2 * FORM_METRICS.rowInset, Number(footer.native.preferredMaxLayoutWidth()));
+check("the group has no padding of its own", Number(group.native.edgeInsets().top) === 0 && Number(group.native.edgeInsets().bottom) === 0);
+check("and a continuous corner", String(group.native.layer().cornerCurve()) === "continuous" && Number(group.native.layer().cornerRadius()) === FORM_METRICS.groupRadius);
 check("a note does too", Number(formNote("x", 300).native.preferredMaxLayoutWidth()) === 300);
 
 const control = new Label({ text: "On" });
@@ -363,19 +415,58 @@ const twoLineRow = (twoLines.children[0] as VStack).children[0] as VStack;
 const twoLineColumn = twoLineRow.children[0] as VStack;
 const columnHeight = Number(twoLineColumn.native.fittingSize().height);
 const rowHeight = Number(twoLineRow.native.fittingSize().height);
-check("a two-line row is its label column and 8 points above and below", Math.abs(rowHeight - (columnHeight + 16)) < 0.5, { rowHeight, columnHeight });
+check("a two-line row is its label column and 7 points above and below", Math.abs(rowHeight - (columnHeight + 2 * FORM_METRICS.rowPadding)) < 0.5, { rowHeight, columnHeight });
 check("its note really is two lines", columnHeight > 40, columnHeight);
 const oneLineRow = (twoLines.children[0] as VStack).children[2] as VStack;
-check("a row of one line keeps its 40-point floor", Math.abs(Number(oneLineRow.native.fittingSize().height) - 40) < 0.5, Number(oneLineRow.native.fittingSize().height));
+check("a row of one line keeps its floor", Math.abs(Number(oneLineRow.native.fittingSize().height) - FORM_METRICS.rowHeight) < 0.5, Number(oneLineRow.native.fittingSize().height));
 const columnRow = (formSection({ rows: [{ label: "Output", controls: [new Label({ text: "Two\nlines" })] }] }).children[0] as VStack).children[0] as VStack;
 const tallest = Math.max(...columnRow.children.map((child) => Number(child.native.fittingSize().height)));
-check("and a column-layout row is inset the same way", Math.abs(Number(columnRow.native.fittingSize().height) - (tallest + 16)) < 0.5, { row: Number(columnRow.native.fittingSize().height), tallest });
+check("and a column-layout row is inset the same way", Math.abs(Number(columnRow.native.fittingSize().height) - (tallest + 2 * FORM_METRICS.rowPadding)) < 0.5, { row: Number(columnRow.native.fittingSize().height), tallest });
+
+// A form's switch is mini, as System Settings draws a row's: AppKit's regular one is 54 by 24
+// on macOS 27, half as big again as Apple's own rows use.
+const rowSwitch = new Switch();
+const looseSwitch = new Switch();
+formSection({ controls: "trailing", rows: [{ label: "Reload on Save", controls: [rowSwitch] }] });
+check("a switch in a form row is mini", rowSwitch.size === ControlSize.Mini, rowSwitch.size);
+check("one outside a form keeps AppKit's size", looseSwitch.size === ControlSize.Regular, looseSwitch.size);
+check("and a switch can be given a size", new Switch({ size: ControlSize.Small }).size === ControlSize.Small);
+
+// A column spaces its sections as System Settings does: close for groups with no title, more
+// above a title, between for anything else, and nothing after the last.
+const untitled = formSection({ rows: [{ label: "A", controls: [] }] });
+const titled = formSection({ title: "B", rows: [{ label: "B", controls: [] }] });
+const buttons = new Label({ text: "Rescan" });
+const around = formSectionAround(formGroup([]), { title: "Paired Macs", footer: "Pair a Mac once." });
+const column = formColumn([untitled, titled, buttons, around]);
+const gapAfter = (view: { native: any }) => Number(column.native.customSpacingAfterView_(view.native));
+check("an untitled group, then a titled one: air above the title", gapAfter(untitled) === FORM_SPACING.titled, gapAfter(untitled));
+check("a group, then something else: the other spacing", gapAfter(titled) === FORM_SPACING.other, gapAfter(titled));
+check("a hand-built section counts as one", gapAfter(buttons) === FORM_SPACING.titled, gapAfter(buttons));
+check("nothing after the last", gapAfter(around) === 0, gapAfter(around));
+const groupsOnly = formColumn([formSection({ rows: [] }), formSection({ rows: [] })]);
+check("two untitled groups sit close", Number(groupsOnly.native.customSpacingAfterView_(groupsOnly.children[0]!.native)) === FORM_SPACING.group);
+const nested = formColumn([untitled, formColumn([formSection({ title: "Wiring", rows: [] })])]);
+check("a column in a column is spaced by what it starts with", Number(nested.native.customSpacingAfterView_(nested.children[0]!.native)) === FORM_SPACING.titled);
+const titleRow = formTitle("Findings", [new Label({ text: "None yet" })]) as any;
+check("a title can carry a count at its far end, inset like the title", Number(titleRow.native.edgeInsets().right) === FORM_METRICS.rowInset && titleRow.children.length === 3);
 
 check("fixed-width digits are a font", makeFont({ size: 11, digits: true }) !== null);
 
 // A segmented control's outline: a capsule, to sit inside a glass capsule (macOS 26).
 const capsule = new Segmented({ items: ["Fast", "Fancy"], shape: "capsule" });
 const plain = new Segmented({ items: ["Fast", "Fancy"] });
+// macOS 27: a segmented control that switches pages is drawn as a tab picker.
+const pages = new Segmented({ items: ["Song", "Audio", "Show"], role: "tabs" });
+if (pages.native.respondsTo("role")) {
+  check("a page switcher has the tabs role", Number(pages.native.role()) === 1);
+  check("and a picker without a role is AppKit's to decide", Number(plain.native.role()) === 0);
+} else {
+  check("before macOS 27 the role is ignored, not a throw", pages.selectedIndex === 0);
+}
+// Every rounded view is drawn with Apple's continuous corner.
+check("a rounded view has a continuous corner", String(new VStack({ cornerRadius: 7 }).native.layer().cornerCurve()) === "continuous");
+
 if (capsule.native.respondsTo("borderShape")) {
   check("shape: capsule draws a capsule", Number(capsule.native.borderShape()) === ControlBorderShape.Capsule);
   check("and without it the control keeps AppKit's automatic shape", Number(plain.native.borderShape()) === ControlBorderShape.Automatic);
