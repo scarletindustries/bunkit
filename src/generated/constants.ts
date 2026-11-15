@@ -6,7 +6,7 @@
 //
 // Regenerate with:  bun run tools/gen-constants.ts
 //
-// SDK 26.0 (arm64) — 5521 constants, 14 of them BigInt.
+// SDK 27.2 (arm64) — 5585 constants, 14 of them BigInt.
 // checkSDK() compares that SDK against the installed one at runtime.
 //
 // The BigInt ones are the values too wide for a JS number: the flag-style "all"
@@ -26,7 +26,7 @@
 //   NSTextCheckingAllTypes, NSTouchPhaseAny, NSUIntegerMax, NSUndefinedDateComponent,
 //   kCGEventMaskForAllEvents
 
-export const SDK_VERSION = "26.0";
+export const SDK_VERSION = "27.2";
 
 export interface SDKCheck {
   /** False only when xcrun reported a *different* SDK; unknown counts as fine. */
@@ -103,7 +103,7 @@ export function mask(...values: (number | bigint)[]): bigint {
   return m;
 }
 
-// --- AppKit (2147) ---
+// --- AppKit (2206) ---
 export const NS16BitBigEndianBitmapFormat = 1024;
 export const NS16BitLittleEndianBitmapFormat = 256;
 export const NS32BitBigEndianBitmapFormat = 2048;
@@ -199,7 +199,7 @@ export const NSAnyEventMask = 18446744073709551615n;
 export const NSAnyType = 0;
 export const NSAppKitDefined = 13;
 export const NSAppKitDefinedMask = 8192;
-export const NSAppKitVersionNumber = 2685.6;
+export const NSAppKitVersionNumber = 2775.2;
 export const NSAppKitVersionNumber10_0 = 577;
 export const NSAppKitVersionNumber10_1 = 620;
 export const NSAppKitVersionNumber10_10 = 1343;
@@ -307,6 +307,7 @@ export const NSApplicationPresentationDisableForceQuit = 64;
 export const NSApplicationPresentationDisableHideApplication = 256;
 export const NSApplicationPresentationDisableMenuBarTransparency = 512;
 export const NSApplicationPresentationDisableProcessSwitching = 32;
+export const NSApplicationPresentationDisableScreenCornerInteractions = 32768;
 export const NSApplicationPresentationDisableSessionTermination = 128;
 export const NSApplicationPresentationFullScreen = 1024;
 export const NSApplicationPresentationHideDock = 2;
@@ -609,6 +610,22 @@ export const NSControlCharacterActionLineBreak = 8;
 export const NSControlCharacterActionParagraphBreak = 16;
 export const NSControlCharacterActionWhitespace = 2;
 export const NSControlCharacterActionZeroAdvancement = 1;
+export const NSControlEventAllEvents = 4294967295;
+export const NSControlEventAllTrackingEvents = 4095;
+export const NSControlEventApplicationReserved = 251658240;
+export const NSControlEventMenuActionTriggered = 16384;
+export const NSControlEventPrimaryActionTriggered = 8192;
+export const NSControlEventSystemReserved = 4026531840;
+export const NSControlEventTrackingBegan = 1;
+export const NSControlEventTrackingCancelled = 256;
+export const NSControlEventTrackingEndedInside = 64;
+export const NSControlEventTrackingEndedOutside = 128;
+export const NSControlEventTrackingEntered = 16;
+export const NSControlEventTrackingExited = 32;
+export const NSControlEventTrackingInside = 4;
+export const NSControlEventTrackingOutside = 8;
+export const NSControlEventTrackingRepeated = 2;
+export const NSControlEventValueChanged = 4096;
 export const NSControlGlyph = 16777215;
 export const NSControlKeyMask = 262144;
 export const NSControlSizeExtraLarge = 4;
@@ -1242,6 +1259,9 @@ export const NSMenuItemBadgeTypeAlerts = 3;
 export const NSMenuItemBadgeTypeNewItems = 2;
 export const NSMenuItemBadgeTypeNone = 0;
 export const NSMenuItemBadgeTypeUpdates = 1;
+export const NSMenuItemImageVisibilityAutomatic = 0;
+export const NSMenuItemImageVisibilityHidden = 2;
+export const NSMenuItemImageVisibilityVisible = 1;
 export const NSMenuPresentationStylePalette = 1;
 export const NSMenuPresentationStyleRegular = 0;
 export const NSMenuPropertyItemAccessibilityDescription = 32;
@@ -1567,6 +1587,8 @@ export const NSScaleProportionally = 0;
 export const NSScaleToFit = 1;
 export const NSScreenChangedEventType = 8;
 export const NSScreenSaverWindowLevel = 1000;
+export const NSScreenTouchCapabilitiesMultiTouch = 1;
+export const NSScreenTouchCapabilitiesNone = 0;
 export const NSScrollElasticityAllowed = 2;
 export const NSScrollElasticityAutomatic = 0;
 export const NSScrollElasticityNone = 1;
@@ -1620,6 +1642,9 @@ export const NSSegmentSwitchTrackingMomentary = 2;
 export const NSSegmentSwitchTrackingMomentaryAccelerator = 3;
 export const NSSegmentSwitchTrackingSelectAny = 1;
 export const NSSegmentSwitchTrackingSelectOne = 0;
+export const NSSegmentedControlRoleAutomatic = 0;
+export const NSSegmentedControlRoleTabs = 1;
+export const NSSegmentedControlRoleValueSelection = 2;
 export const NSSelectByCharacter = 0;
 export const NSSelectByParagraph = 2;
 export const NSSelectByWord = 1;
@@ -1801,11 +1826,22 @@ export const NSTextAlignmentJustified = 3;
 export const NSTextAlignmentLeft = 0;
 export const NSTextAlignmentNatural = 4;
 export const NSTextAlignmentRight = 2;
+export const NSTextAttachmentViewProviderReusePolicyOnEditingInlineParagraphs = 2;
+export const NSTextAttachmentViewProviderReusePolicyOnScrollingOutOfViewport = 1;
 export const NSTextBlockAbsoluteValueType = 0;
 export const NSTextBlockBaselineAlignment = 3;
 export const NSTextBlockBorder = 0;
 export const NSTextBlockBottomAlignment = 2;
+export const NSTextBlockDimensionHeight = 4;
+export const NSTextBlockDimensionMaximumHeight = 6;
+export const NSTextBlockDimensionMaximumWidth = 2;
+export const NSTextBlockDimensionMinimumHeight = 5;
+export const NSTextBlockDimensionMinimumWidth = 1;
+export const NSTextBlockDimensionWidth = 0;
 export const NSTextBlockHeight = 4;
+export const NSTextBlockLayerBorder = 0;
+export const NSTextBlockLayerMargin = 1;
+export const NSTextBlockLayerPadding = -1;
 export const NSTextBlockMargin = 1;
 export const NSTextBlockMaximumHeight = 6;
 export const NSTextBlockMaximumWidth = 2;
@@ -1815,6 +1851,12 @@ export const NSTextBlockMinimumWidth = 1;
 export const NSTextBlockPadding = -1;
 export const NSTextBlockPercentageValueType = 1;
 export const NSTextBlockTopAlignment = 0;
+export const NSTextBlockValueTypeAbsolute = 0;
+export const NSTextBlockValueTypePercentage = 1;
+export const NSTextBlockVerticalAlignmentBaseline = 3;
+export const NSTextBlockVerticalAlignmentBottom = 2;
+export const NSTextBlockVerticalAlignmentMiddle = 1;
+export const NSTextBlockVerticalAlignmentTop = 0;
 export const NSTextBlockWidth = 0;
 export const NSTextCellType = 1;
 export const NSTextContentManagerEnumerationOptionsNone = 0;
@@ -1899,6 +1941,9 @@ export const NSTextSelectionGranularityLine = 3;
 export const NSTextSelectionGranularityParagraph = 2;
 export const NSTextSelectionGranularitySentence = 4;
 export const NSTextSelectionGranularityWord = 1;
+export const NSTextSelectionModeEditable = 0;
+export const NSTextSelectionModeNonInteractive = 2;
+export const NSTextSelectionModeSelectable = 1;
 export const NSTextSelectionNavigationDestinationCharacter = 0;
 export const NSTextSelectionNavigationDestinationContainer = 5;
 export const NSTextSelectionNavigationDestinationDocument = 6;
@@ -1923,6 +1968,8 @@ export const NSTextStorageEditedAttributes = 1;
 export const NSTextStorageEditedCharacters = 2;
 export const NSTextTableAutomaticLayoutAlgorithm = 0;
 export const NSTextTableFixedLayoutAlgorithm = 1;
+export const NSTextTableLayoutAlgorithmAutomatic = 0;
+export const NSTextTableLayoutAlgorithmFixed = 1;
 export const NSTextWriteInapplicableDocumentTypeError = 66062;
 export const NSTextWritingDirectionEmbedding = 0;
 export const NSTextWritingDirectionOverride = 2;
@@ -1962,6 +2009,9 @@ export const NSToolbarDisplayModeLabelOnly = 3;
 export const NSToolbarItemGroupControlRepresentationAutomatic = 0;
 export const NSToolbarItemGroupControlRepresentationCollapsed = 2;
 export const NSToolbarItemGroupControlRepresentationExpanded = 1;
+export const NSToolbarItemGroupRoleAutomatic = 0;
+export const NSToolbarItemGroupRoleTabs = 1;
+export const NSToolbarItemGroupRoleValueSelection = 2;
 export const NSToolbarItemGroupSelectionModeMomentary = 2;
 export const NSToolbarItemGroupSelectionModeSelectAny = 1;
 export const NSToolbarItemGroupSelectionModeSelectOne = 0;
@@ -2062,6 +2112,9 @@ export const NSViewControllerTransitionSlideForward = 320;
 export const NSViewControllerTransitionSlideLeft = 64;
 export const NSViewControllerTransitionSlideRight = 128;
 export const NSViewControllerTransitionSlideUp = 16;
+export const NSViewExclusiveGestureBehaviorExclusive = 1;
+export const NSViewExclusiveGestureBehaviorInherit = 0;
+export const NSViewExclusiveGestureBehaviorNotExclusive = 2;
 export const NSViewHeightSizable = 16;
 export const NSViewLayerContentsPlacementBottom = 8;
 export const NSViewLayerContentsPlacementBottomLeft = 9;
@@ -2235,11 +2288,17 @@ export const NSWritingToolsCoordinatorStateInteractiveStreaming = 3;
 export const NSWritingToolsCoordinatorStateNoninteractive = 1;
 export const NSWritingToolsCoordinatorTextAnimationAnticipate = 0;
 export const NSWritingToolsCoordinatorTextAnimationAnticipateInactive = 8;
+export const NSWritingToolsCoordinatorTextAnimationIndicateGrammar = 10;
 export const NSWritingToolsCoordinatorTextAnimationInsert = 2;
 export const NSWritingToolsCoordinatorTextAnimationRemove = 1;
 export const NSWritingToolsCoordinatorTextAnimationTranslate = 9;
+export const NSWritingToolsCoordinatorTextDecorationGrammarUnderline = 1;
+export const NSWritingToolsCoordinatorTextDecorationNone = 0;
+export const NSWritingToolsCoordinatorTextReplacementReasonAccepted = 2;
 export const NSWritingToolsCoordinatorTextReplacementReasonInteractive = 0;
 export const NSWritingToolsCoordinatorTextReplacementReasonNoninteractive = 1;
+export const NSWritingToolsCoordinatorTextReplacementReasonRejected = 3;
+export const NSWritingToolsCoordinatorTextReplacementReasonTemporary = 4;
 export const NSWritingToolsCoordinatorTextUpdateReasonTyping = 0;
 export const NSWritingToolsCoordinatorTextUpdateReasonUndoRedo = 1;
 export const NSWritingToolsResultDefault = 0;
@@ -2252,7 +2311,7 @@ export const NSYearMonthDatePickerElementFlag = 192;
 export const NSYearMonthDayDatePickerElementFlag = 224;
 export const NS_USER_ACTIVITY_SUPPORTED = 1;
 
-// --- Foundation (1242) ---
+// --- Foundation (1244) ---
 export const NSASCIIStringEncoding = 1;
 export const NSActivityAnimationTrackingEnabled = 35184372088832;
 export const NSActivityAutomaticTerminationDisabled = 32768;
@@ -2580,6 +2639,7 @@ export const NSFormattingErrorMinimum = 2048;
 export const NSFormattingUnitStyleLong = 3;
 export const NSFormattingUnitStyleMedium = 2;
 export const NSFormattingUnitStyleShort = 1;
+export const NSFoundationVersionNumber = 5027.1;
 export const NSFoundationVersionNumber10_0 = 397.4;
 export const NSFoundationVersionNumber10_1 = 425;
 export const NSFoundationVersionNumber10_10 = 1151.16;
@@ -3173,6 +3233,7 @@ export const NSURLErrorNetworkConnectionLost = -1005;
 export const NSURLErrorNetworkUnavailableReasonCellular = 0;
 export const NSURLErrorNetworkUnavailableReasonConstrained = 2;
 export const NSURLErrorNetworkUnavailableReasonExpensive = 1;
+export const NSURLErrorNetworkUnavailableReasonUltraConstrained = 3;
 export const NSURLErrorNoPermissionsToReadFile = -1102;
 export const NSURLErrorNotConnectedToInternet = -1009;
 export const NSURLErrorRedirectToNonExistentLocation = -1010;
@@ -3496,7 +3557,7 @@ export const OBJC_BOOL_IS_BOOL = 1;
 export const OBJC_NO_GC = 1;
 export const OBJC_OLD_DISPATCH_PROTOTYPES = 0;
 
-// --- CoreGraphics (493) ---
+// --- CoreGraphics (495) ---
 export const CGDisplayNoErr = 0;
 export const CGEventNoErr = 0;
 export const CGFLOAT_DEFINED = 1;
@@ -3511,6 +3572,7 @@ export const CGPDFDataFormatJPEGEncoded = 1;
 export const CGPDFDataFormatRaw = 0;
 export const CGPDFTagTypeAnnotation = 507;
 export const CGPDFTagTypeArt = 102;
+export const CGPDFTagTypeArtifact = 900;
 export const CGPDFTagTypeBibliography = 504;
 export const CGPDFTagTypeBlockQuote = 105;
 export const CGPDFTagTypeCaption = 106;
@@ -3964,6 +4026,7 @@ export const kCGTextStroke = 1;
 export const kCGTextStrokeClip = 5;
 export const kCGToneMappingDefault = 0;
 export const kCGToneMappingEXRGamma = 4;
+export const kCGToneMappingHeadroomAdaptiveGainCurve = 6;
 export const kCGToneMappingITURecommended = 3;
 export const kCGToneMappingImageSpecificLumaScaling = 1;
 export const kCGToneMappingNone = 5;
@@ -5069,7 +5132,7 @@ export const kCALayerRightEdge = 2;
 export const kCALayerTopEdge = 8;
 export const kCALayerWidthSizable = 2;
 
-// --- CoreFoundation (565) ---
+// --- CoreFoundation (566) ---
 export const API_TO_BE_DEPRECATED = 100000;
 export const CFByteOrderBigEndian = 2;
 export const CFByteOrderLittleEndian = 1;
@@ -5134,6 +5197,7 @@ export const kCFCompareLocalized = 32;
 export const kCFCompareNonliteral = 16;
 export const kCFCompareNumerically = 64;
 export const kCFCompareWidthInsensitive = 256;
+export const kCFCoreFoundationVersionNumber = 5027.1;
 export const kCFCoreFoundationVersionNumber10_0 = 196.4;
 export const kCFCoreFoundationVersionNumber10_0_3 = 196.5;
 export const kCFCoreFoundationVersionNumber10_1 = 226;

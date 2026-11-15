@@ -437,6 +437,13 @@ const FRAMEWORK_FLAGS = [
   "-framework", "CoreFoundation",
 ];
 
+// To take the constants from an SDK other than the selected Xcode's — the macOS 27.2 Command Line
+// Tools beside an Xcode 26, say — pair that SDK with its own compiler and give the probe its C++
+// headers, which that clang 21 does not find under `-isysroot` by itself:
+//
+//   SDK=/Library/Developer/CommandLineTools/SDKs/MacOSX27.2.sdk
+//   OBJCPLUS_INCLUDE_PATH=$SDK/usr/include/c++/v1 MACOS_SDK=$SDK MACOS_SDK_VERSION=27.2 \
+//     DEVELOPER_DIR=/Library/Developer/CommandLineTools bun run tools/gen-constants.ts
 const CLANG_COMMON = [
   "clang",
   "-x", "objective-c++",
