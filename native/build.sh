@@ -22,8 +22,12 @@ fi
 
 mkdir -p "$OUT"
 
-echo "  clang -arch arm64"
-clang -arch arm64 \
+# The compiler, the linker and the SDK all from one developer directory. A bare `clang` can
+# pair the selected Xcode's linker with the Command Line Tools' newer SDK, whose stubs that
+# linker cannot read: Xcode 26 with the macOS 27 tools fails on every framework with
+# "unknown architecture arm64e.x1". `xcrun --sdk macosx` keeps the pair consistent.
+echo "  clang -arch arm64 ($(xcrun --sdk macosx --show-sdk-version))"
+xcrun --sdk macosx clang -arch arm64 \
   -dynamiclib \
   -fno-objc-arc `# the bridge manages retain/release explicitly` \
   -fobjc-exceptions \
